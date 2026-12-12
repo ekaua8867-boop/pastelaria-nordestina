@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pastelaria Nordestina — Cardápio Digital</title>
+  <meta property="og:title" content="Pastelaria Nordestina — Cardápio Digital" />
+  <meta property="og:description" content="Pastéis tradicionais, especiais, doces e bebidas. Monte o teu pedido e envia direto pelo WhatsApp." />
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --card: #ffffff;
+      --primary: #b91c1c;
+      --primary-dark: #7f1d1d;
+      --accent: #d97706;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e8d2;
+      --whatsapp: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 96px; }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.6rem; letter-spacing: 0.5px; }
+    header p { opacity: 0.9; font-size: 0.95rem; margin-top: 4px; }
+    .container { max-width: 860px; margin: 0 auto; padding: 16px; }
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #e5d5b5;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section-title {
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+      margin: 18px 0 10px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-name { font-weight: 700; font-size: 1rem; }
+    .item-desc { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .price { font-weight: 800; color: var(--primary); font-size: 1rem; }
+    .btn-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f3f4f6; gap: 8px; }
+    .qty-btns button {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid #d1d5db; background: #f9fafb; font-weight: 700; cursor: pointer;
+    }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.95rem;
+    }
+    .pix-box {
+      background: #fef3c7; border: 1px dashed var(--accent); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 0.9rem;
+    }
+    .btn-wa {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      margin-top: 8px;
+      background: #1f2937;
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .float-wa {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: var(--whatsapp);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PASTELARIA NORDESTINA</h1>
+    <p>Cardápio Digital — Pedidos direto no WhatsApp</p>
+  </header>
+
+  <div class="container">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Buscar sabor ou ingrediente (ex: carne de sol, catupiry, suco...)" oninput="renderMenu()" />
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="menuContainer"></div>
+
+    <div class="box" id="cartBox">
+      <h2 class="section-title" style="margin-top:0;">Teu Pedido</h2>
+      <div id="cartItems"><p style="color:var(--muted);">A sacola está vazia. Adiciona itens acima.</p></div>
+      <div style="margin-top:10px; font-size:1.1rem; font-weight:800;">Total: <span id="cartTotal">R$ 0,00</span></div>
+
+      <label for="customerName">Teu nome</label>
+      <input type="text" id="customerName" placeholder="Ex: João" />
+
+      <label for="orderType">Entrega ou retirada</label>
+      <select id="orderType" onchange="toggleAddress()">
+        <option value="Entrega">Entrega</option>
+        <option value="Retirada no Balcão">Retirada no Balcão</option>
+      </select>
+
+      <div id="addressWrap">
+        <label for="customerAddress">Endereço de entrega</label>
+        <input type="text" id="customerAddress" placeholder="Rua, número, bairro e ponto de referência" />
+      </div>
+
+      <label for="paymentMethod">Forma de pagamento</label>
+      <select id="paymentMethod" onchange="togglePix()">
+        <option value="PIX">PIX</option>
+        <option value="Dinheiro">Dinheiro</option>
+      </select>
+
+      <div class="pix-box" id="pixBox">
+        <strong>Chave PIX (E-mail):</strong> Josexande322@gmail.com<br />
+        <strong>Favorecido:</strong> José Alexandre da Silva Freitas
+        <button type="button" class="btn-secondary" style="margin-top:8px; padding:8px;" onclick="copyPix()">Copiar Chave PIX</button>
+      </div>
+
+      <label for="orderNotes">Observações</label>
+      <textarea id="orderNotes" rows="2" placeholder="Ex: bem passado, sem cebola, troco para R$ 50..."></textarea>
+
+      <button type="button" class="btn-wa" onclick="sendOrderWhatsApp()">Enviar Pedido no WhatsApp</button>
+      <button type="button" class="btn-secondary" onclick="sendMenuWhatsApp()">Enviar Cardápio Completo no WhatsApp</button>
+    </div>
+  </div>
+
+  <a class="float-wa" href="https://wa.me/?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido%20na%20Pastelaria%20Nordestina." target="_blank">WhatsApp</a>
+
+  <script>
+    const MENU = [
+      { cat: "Pastéis Tradicionais", name: "Queijo", desc: "Queijo, mussarela", price: 11.90 },
+      { cat: "Pastéis Tradicionais", name: "Carne", desc: "Carne moída, mussarela", price: 11.90 },
+      { cat: "Pastéis Tradicionais", name: "Carne de Sol", desc: "Carne de sol, mussarela", price: 12.90 },
+      { cat: "Pastéis Tradicionais", name: "Frango", desc: "Frango, mussarela", price: 11.90 },
+      { cat: "Pastéis Tradicionais", name: "Frango c/ requeijão", desc: "Frango, requeijão, mussarela", price: 13.90 },
+      { cat: "Pastéis Tradicionais", name: "Frango c/ cheddar", desc: "Frango, cheddar e mussarela", price: 13.90 },
+      { cat: "Pastéis Tradicionais", name: "Misto", desc: "Presunto, queijo e mussarela", price: 9.90 },
+      { cat: "Pastéis Tradicionais", name: "Carne de Sol c/ requeijão", desc: "Carne de sol, requeijão, mussarela", price: 13.90 },
+      { cat: "Pastéis Tradicionais", name: "Carne de Sol c/ cheddar", desc: "Carne de sol, cheddar, mussarela", price: 14.90 },
+      { cat: "Pastéis Tradicionais", name: "Calabresa", desc: "Calabresa, mussarela", price: 12.90 },
+      { cat: "Pastéis Tradicionais", name: "Bacon", desc: "Bacon, mussarela", price: 12.90 },
+      { cat: "Pastéis Tradicionais", name: "Frango c/ azeitona", desc: "Frango, azeitona, mussarela", price: 12.90 },
+      { cat: "Pastéis Tradicionais", name: "Frango c/ bacon", desc: "Frango, bacon, mussarela", price: 13.90 },
+      { cat: "Pastéis Tradicionais", name: "Frango c/ calabresa", desc: "Frango, calabresa, mussarela", price: 12.90 },
+      { cat: "Pastéis Tradicionais", name: "Pizza", desc: "Presunto, mussarela, orégano, tomate, azeitona", price: 10.90 },
+
+      { cat: "Pastéis Especiais", name: "Carne c/ frango", desc: "Carne de sol, frango, mussarela", price: 13.90 },
+      { cat: "Pastéis Especiais", name: "Carne c/ azeitona", desc: "Carne, azeitona, mussarela", price: 13.90 },
+      { cat: "Pastéis Especiais", name: "Carne de sol c/ nata", desc: "Carne, mussarela, nata", price: 14.90 },
+      { cat: "Pastéis Especiais", name: "Carne de sol c/ palmito", desc: "Carne, mussarela, palmito", price: 14.90 },
+      { cat: "Pastéis Especiais", name: "Mistureba", desc: "Carne de sol, calabresa, presunto, cheddar, mussarela", price: 18.90 },
+      { cat: "Pastéis Especiais", name: "Nordestino", desc: "Carne de sol, coalho, mussarela", price: 15.90 },
+      { cat: "Pastéis Especiais", name: "Sertanejo", desc: "Carne de sol, cebola, ovo cozido, mussarela", price: 14.90 },
+      { cat: "Pastéis Especiais", name: "Quatro Queijos", desc: "Mussarela, coalho, catupiry, cheddar", price: 14.90 },
+      { cat: "Pastéis Especiais", name: "Carne de sol c/ catupiry", desc: "Carne, catupiry original, mussarela", price: 15.90 },
+      { cat: "Pastéis Especiais", name: "Frango c/ catupiry", desc: "Frango, catupiry original, mussarela", price: 14.90 },
+      { cat: "Pastéis Especiais", name: "Calabresa c/ catupiry", desc: "Calabresa, catupiry original, mussarela", price: 14.90 },
+      { cat: "Pastéis Especiais", name: "Bacon c/ catupiry", desc: "Bacon, catupiry original, mussarela", price: 14.90 },
+
+      { cat: "Extras", name: "Molho Extra", desc: "Adicional", price: 3.00 },
+      { cat: "Extras", name: "Carne", desc: "Adicional", price: 4.00 },
+      { cat: "Extras", name: "Frango", desc: "Adicional", price: 3.00 },
+      { cat: "Extras", name: "Bacon", desc: "Adicional", price: 3.00 },
+      { cat: "Extras", name: "Calabresa", desc: "Adicional", price: 3.00 },
+      { cat: "Extras", name: "Ovo cozido", desc: "Adicional", price: 3.00 },
+      { cat: "Extras", name: "Requeijão", desc: "Adicional", price: 2.00 },
+      { cat: "Extras", name: "Queijo Coalho", desc: "Adicional", price: 3.00 },
+      { cat: "Extras", name: "Muçarela", desc: "Adicional", price: 2.00 },
+
+      { cat: "Pastéis Doces", name: "Chocolate", desc: "Chocolate", price: 14.90 },
+      { cat: "Pastéis Doces", name: "Romeu e Julieta", desc: "Goiabada, queijo coalho", price: 15.90 },
+      { cat: "Pastéis Doces", name: "Nutella c/ Morango", desc: "Nutella, morango", price: 19.90 },
+      { cat: "Pastéis Doces", name: "Doce de leite", desc: "Doce de Leite", price: 13.90 },
+
+      { cat: "Bebidas", name: "Coca lata 350ml", desc: "Refrigerante", price: 6.00 },
+      { cat: "Bebidas", name: "Coca lata zero 350ml", desc: "Refrigerante", price: 6.00 },
+      { cat: "Bebidas", name: "Guaraná lata 350ml", desc: "Refrigerante", price: 6.00 },
+      { cat: "Bebidas", name: "Fanta laranja lata 350ml", desc: "Refrigerante", price: 6.00 },
+      { cat: "Bebidas", name: "Fanta uva lata 350ml", desc: "Refrigerante", price: 6.00 },
+      { cat: "Bebidas", name: "Coca cola 1Lt", desc: "Refrigerante", price: 10.00 },
+      { cat: "Bebidas", name: "Guaraná 1Lt", desc: "Refrigerante", price: 10.00 },
+      { cat: "Bebidas", name: "Coca cola 2Lt", desc: "Refrigerante", price: 15.00 },
+      { cat: "Bebidas", name: "Guaraná 2Lt", desc: "Refrigerante", price: 13.00 },
+      { cat: "Bebidas", name: "Acerola 300ml", desc: "Suco", price: 5.50 },
+      { cat: "Bebidas", name: "Cajú 300ml", desc: "Suco", price: 5.50 },
+      { cat: "Bebidas", name: "Cajá 300ml", desc: "Suco", price: 5.50 },
+      { cat: "Bebidas", name: "Goiaba 300ml", desc: "Suco", price: 5.50 },
+      { cat: "Bebidas", name: "Maracujá 300ml", desc: "Suco", price: 5.50 },
+      { cat: "Bebidas", name: "Água Sem gás", desc: "Água", price: 3.00 },
+      { cat: "Bebidas", name: "Água Com gás", desc: "Água", price: 3.50 },
+      { cat: "Bebidas", name: "H2O", desc: "Bebida", price: 6.00 }
+    ];
+
+    const CATEGORIES = ["Todos", "Pastéis Tradicionais", "Pastéis Especiais", "Extras", "Pastéis Doces", "Bebidas"];
+    let activeCat = "Todos";
+    let cart = [];
+
+    const fmt = v => "R$ " + v.toFixed(2).replace(".", ",");
+
+    function renderTabs() {
+      const el = document.getElementById("tabs");
+      el.innerHTML = CATEGORIES.map(c =>
+        `<button class="tab ${activeCat === c ? "active" : ""}" onclick="selectCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function selectCat(c) {
+      activeCat = c;
+      renderTabs();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtered = MENU.filter(item => {
+        const matchCat = activeCat === "Todos" || item.cat === activeCat;
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const container = document.getElementById("menuContainer");
+      const catsToShow = activeCat === "Todos" ? CATEGORIES.slice(1) : [activeCat];
+      container.innerHTML = catsToShow.map(cat => {
+        const items = filtered.filter(i => i.cat === cat);
+        if (!items.length) return "";
+        return `
+          <h2 class="section-title">${cat}</h2>
+          <div class="grid">
+            ${items.map(item => `
+              <div class="item">
+                <div>
+                  <div class="item-name">${item.name}</div>
+                  <div class="item-desc">${item.desc}</div>
+                </div>
+                <div class="item-bottom">
+                  <span class="price">${fmt(item.price)}</span>
+                  <button class="btn-add" onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})">+ Adicionar</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("") || "<p style='color:var(--muted); margin-top:12px;'>Nenhum item encontrado.</p>";
+    }
+
+    function addToCart(name, price) {
+      const found = cart.find(i => i.name === name);
+      if (found) found.qty += 1;
+      else cart.push({ name, price, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cartItems");
+      if (!cart.length) {
+        el.innerHTML = `<p style="color:var(--muted);">A sacola está vazia. Adiciona itens acima.</p>`;
+        document.getElementById("cartTotal").textContent = fmt(0);
+        return;
+      }
+      el.innerHTML = cart.map((item, idx) => `
+        <div class="cart-row">
+          <div>
+            <strong>${item.name}</strong><br />
+            <small>${fmt(item.price)} cada</small>
+          </div>
+          <div class="qty-btns">
+            <button onclick="changeQty(${idx}, -1)">-</button>
+            <span style="margin:0 6px; font-weight:700;">${item.qty}</span>
+            <button onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+      const total = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      document.getElementById("cartTotal").textContent = fmt(total);
+    }
+
+    function toggleAddress() {
+      const type = document.getElementById("orderType").value;
+      document.getElementById("addressWrap").style.display = type === "Entrega" ? "block" : "none";
+    }
+
+    function togglePix() {
+      const pay = document.getElementById("paymentMethod").value;
+      document.getElementById("pixBox").style.display = pay === "PIX" ? "block" : "none";
+    }
+
+    function copyPix() {
+      navigator.clipboard.writeText("Josexande322@gmail.com");
+      alert("Chave PIX copiada: Josexande322@gmail.com");
+    }
+
+    function sendOrderWhatsApp() {
+      if (!cart.length) {
+        alert("Adiciona pelo menos um item ao pedido.");
+        return;
+      }
+      const name = document.getElementById("customerName").value.trim() || "Cliente";
+      const type = document.getElementById("orderType").value;
+      const addr = document.getElementById("customerAddress").value.trim();
+      const pay = document.getElementById("paymentMethod").value;
+      const notes = document.getElementById("orderNotes").value.trim();
+      const total = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+
+      let msg = `*PASTELARIA NORDESTINA — NOVO PEDIDO*\n\n`;
+      msg += `*Nome:* ${name}\n`;
+      msg += `*Modalidade:* ${type}\n`;
+      if (type === "Entrega") msg += `*Endereço:* ${addr || "Não informado"}\n`;
+      msg += `*Pagamento:* ${pay}\n`;
+      if (pay === "PIX") msg += `*PIX:* Josexande322@gmail.com (José Alexandre da Silva Freitas)\n`;
+      msg += `\n*Itens:*\n`;
+      cart.forEach(i => {
+        msg += `• ${i.qty}x ${i.name} — ${fmt(i.price * i.qty)}\n`;
+      });
+      msg += `\n*Total: ${fmt(total)}*\n`;
+      if (notes) msg += `*Observações:* ${notes}\n`;
+
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function sendMenuWhatsApp() {
+      let msg = `*CARDÁPIO — PASTELARIA NORDESTINA*\n\n`;
+      CATEGORIES.slice(1).forEach(cat => {
+        msg += `*${cat}*\n`;
+        MENU.filter(i => i.cat === cat).forEach(i => {
+          msg += `• ${i.name} (${i.desc}) — ${fmt(i.price)}\n`;
+        });
+        msg += `\n`;
+      });
+      msg += `*PIX:* Josexande322@gmail.com\n*Favorecido:* José Alexandre da Silva Freitas`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    renderTabs();
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
